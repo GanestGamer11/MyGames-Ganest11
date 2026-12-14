@@ -1,59 +1,95 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Meus Jogos • Home</title>
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101016">
+  <title>Minha biblioteca • Ganest11</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/scene.js"></script>
+  <script defer src="data/games.js"></script>
+  <script defer src="assets/ratings.js"></script>
+  <script defer src="assets/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar__inner">
-      <a class="brand" href="./index.html">🎮 Meus Jogos</a>
-
-    <nav class="topbar__actions">
-        <a class="btn btn--pending" href="./year.html?year=pendente">Pendente</a>
-        <a class="btn btn--ghost" href="./year.html?year=2025">Abrir 2025</a>
-    </nav>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./index.html" aria-label="Ganest11, início">
+        <svg viewBox="0 0 24 16" fill="#b493ff" aria-hidden="true"><path d="M4 1H10V3H14V1H20V3H22V7H24V15H18V13H16V11H8V13H6V15H0V7H2V3H4Z"/><path fill="#171321" d="M5 5H7V7H9V9H7V11H5V9H3V7H5ZM15 8H17V10H15ZM18 5H20V7H18Z"/></svg>
+        Ganest<span>11</span>
+      </a>
+      <nav>
+        <button id="library" aria-pressed="true"><i data-icon="books"></i>Biblioteca</button>
+        <button id="stats" aria-pressed="false"><i data-icon="stats"></i>Estatísticas</button>
+      </nav>
+      <label class="search"><i data-icon="search"></i><input type="search" id="q" aria-label="Buscar jogo" placeholder="Buscar jogo..." autocomplete="off"><kbd>/</kbd></label>
     </div>
   </header>
-
-  <main class="container">
+  <main class="wrap">
     <section class="hero">
-      <h1>Seu histórico de jogos por ano</h1>
-      <p class="muted">Pesquise para ver se você já jogou/zerou algo — e entre no ano para ver os cards.</p>
+      <canvas width="480" height="96" aria-hidden="true"></canvas>
+      <div class="intro">
+        <h1>Minha biblioteca</h1>
+        <div id="summary"></div>
+        <button id="rate" hidden><i data-icon="star"></i>Iniciar avaliações</button>
+      </div>
     </section>
-
-    <section class="panel">
-      <div class="searchRow">
-        <div class="searchBox">
-          <input id="homeSearch" class="input" type="search" placeholder="Buscar jogo (ex.: cyberpunk, sekiro, re4)..." autocomplete="off" />
-          <div id="homeSearchResults" class="searchResults" aria-live="polite"></div>
+    <div class="statusBar">
+      <div id="tabs" role="group" aria-label="Status"></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="coop">Co-op</label>
+        <label><input type="checkbox" id="hideDrawer">Ocultar gaveta</label>
+        <label><input type="checkbox" id="hidePending">Ocultar pendentes</label>
+      </div>
+    </div>
+    <section class="toolbar" aria-label="Filtros">
+      <label><i data-icon="year"></i><select id="year" aria-label="Ano"><option value="">Todos os anos</option></select></label>
+      <label><i data-icon="tag"></i><select id="genre" aria-label="Categoria"><option value="">Categorias</option></select></label>
+      <label><i data-icon="star"></i><select id="rating" aria-label="Nota">
+        <option value="">Notas</option><option value="none">Sem nota</option><option value="rated">Com nota</option>
+        <option value="11">Nota 11</option><option value="10">Nota 10</option><option value="9">Nota 9</option><option value="8">Nota 8</option><option value="7">Nota 7</option><option value="6">Nota 6</option><option value="low">Abaixo de 6</option>
+      </select></label>
+      <button id="clear" hidden>Limpar</button>
+      <label class="order"><i data-icon="sort"></i><select id="sort" aria-label="Ordenação">
+        <option value="">Ordem original</option><option value="new">Mais recentes</option><option value="desc">Maior nota</option><option value="asc">Menor nota</option><option value="az">Título A–Z</option><option value="za">Título Z–A</option>
+      </select></label>
+      <div class="views"><button id="grid" title="Grade" aria-label="Grade"><i data-icon="grid"></i></button><button id="list" title="Lista" aria-label="Lista"><i data-icon="list"></i></button></div>
+    </section>
+    <section id="editor" hidden aria-label="Avaliações locais">
+      <div class="session">
+        <h2>Avaliações</h2>
+        <span id="position"></span>
+        <button id="finish">Voltar à biblioteca</button>
+      </div>
+      <div id="review">
+        <div id="preview"></div>
+        <div class="scoring">
+          <div id="identity"></div>
+          <div class="scoreRow">
+            <label for="score">Minha nota</label>
+            <input id="score" type="text" inputmode="numeric" autocomplete="off" placeholder="—" aria-describedby="hint">
+            <span>/ 10</span>
+            <button id="removeScore">Remover nota</button>
+          </div>
+          <div id="choices" role="group" aria-label="Notas rápidas"></div>
+          <p id="hint">Use uma nota inteira de 0 a 11. Enter confirma e avança.</p>
+          <div class="steps">
+            <button id="previous">← Anterior</button>
+            <button id="next">Próximo →</button>
+          </div>
         </div>
       </div>
-
-      <div class="chipsRow">
-        <span class="label">Ano:</span>
-        <button class="chip chip--active" data-year="2025" type="button">2025</button>
-
-        <span class="label" style="margin-left:10px;">Filtro:</span>
-        <button class="chip chip--pending" data-status="pendente" type="button">Pendente</button>
-        <button class="chip" data-status="all" type="button">Todos</button>
-      </div>
-
-      <div class="hint">
-        Dica: clique no chip do ano para abrir o dashboard.
+      <div class="storage">
+        <span id="saveState" role="status"></span>
+        <button id="connect">Conectar games.js</button>
+        <button id="download">Baixar games.js</button>
       </div>
     </section>
-
-    <section class="panel">
-      <h2>Resumo rápido</h2>
-      <div id="homeStats" class="statsGrid"></div>
-    </section>
+    <div id="results" aria-live="polite"></div>
+    <section id="games" aria-label="Jogos">Carregando jogos...</section>
+    <section id="charts" hidden></section>
+    <section id="empty" hidden><h2>Nenhum jogo encontrado</h2><button>Limpar filtros</button></section>
   </main>
-
-  <div id="modalRoot"></div>
-
-  <script src="./assets/app.js"></script>
+  <dialog aria-labelledby="gameTitle"><button class="close" aria-label="Fechar">×</button><article></article></dialog>
 </body>
 </html>
